@@ -1,0 +1,103 @@
+name: Validate script contributions
+
+on:
+  pull_request:
+    paths:
+      - "data/scripts.json"
+      - "data/submissions/**/*.json"
+      - "data/submissions/*.json"
+      - ".github/workflows/validate-scripts.yml"
+  push:
+    paths:
+      - "data/scripts.json"
+      - "data/submissions/**/*.json"
+      - "data/submissions/*.json"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate JSON and script metadata
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate catalog and submitted files
+        run: |
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import re
+          import sys
+
+          required = {
+              "id", "title", "creator", "description", "full_description",
+              "category", "tags", "version", "date", "views",
+              "trending_score", "code", "requirements", "usage", "changelog"
+          }
+          categories = {
+              "UI", "Utilities", "Movement", "Admin", "Building",
+              "Visuals", "Educational", "Studio Tools"
+          }
+
+          def validate_entry(entry, source):
+              errors = []
+              if not isinstance(entry, dict):
+                  return [f"{source}: entry must be a JSON object"]
+              missing = sorted(required - entry.keys())
+              if missing:
+                  errors.append(f"{source}: missing fields: {', '.join(missing)}")
+              if not isinstance(entry.get("id"), str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", entry.get("id", "")):
+                  errors.append(f"{source}: id must be lowercase kebab-case")
+              for key in ("title", "creator", "description", "full_description", "version", "code", "usage"):
+                  if key in entry and (not isinstance(entry[key], str) or not entry[key].strip()):
+                      errors.append(f"{source}: {key} must be a non-empty string")
+              if entry.get("category") not in categories:
+                  errors.append(f"{source}: category must be one of: {', '.join(sorted(categories))}")
+              for key in ("tags", "requirements", "changelog"):
+                  if key in entry and (not isinstance(entry[key], list) or not all(isinstance(x, str) for x in entry[key])):
+                      errors.append(f"{source}: {key} must be an array of strings")
+              for key in ("views", "trending_score"):
+                  if key in entry and (not isinstance(entry[key], (int, float)) or isinstance(entry[key], bool)):
+                      errors.append(f"{source}: {key} must be numeric")
+              if "date" in entry and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(entry["date"])):
+                  errors.append(f"{source}: date must use YYYY-MM-DD")
+              if isinstance(entry.get("code"), str) and len(entry["code"]) > 30000:
+                  errors.append(f"{source}: code exceeds 30,000 characters")
+              return errors
+
+          errors = []
+          catalog_path = pathlib.Path("data/scripts.json")
+          if catalog_path.exists():
+              try:
+                  catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+                  if not isinstance(catalog, dict) or not isinstance(catalog.get("scripts"), list):
+                      errors.append("data/scripts.json: expected an object containing a scripts array")
+                  else:
+                      seen = set()
+                      for i, entry in enumerate(catalog["scripts"]):
+                          errors.extend(validate_entry(entry, f"catalog scripts[{i}]"))
+                          if isinstance(entry, dict):
+                              script_id = entry.get("id")
+                              if script_id in seen:
+                                  errors.append(f"catalog: duplicate id '{script_id}'")
+                              seen.add(script_id)
+              except Exception as exc:
+                  errors.append(f"data/scripts.json: invalid JSON ({exc})")
+
+          submission_paths = sorted(pathlib.Path("data/submissions").glob("*.json"))
+          for path in submission_paths:
+              try:
+                  entry = json.loads(path.read_text(encoding="utf-8"))
+                  errors.extend(validate_entry(entry, str(path)))
+                  if isinstance(entry, dict) and path.stem != entry.get("id"):
+                      errors.append(f"{path}: filename must match entry id ({entry.get('id')})")
+              except Exception as exc:
+                  errors.append(f"{path}: invalid JSON ({exc})")
+
+          if errors:
+              print("\n".join("ERROR: " + error for error in errors))
+              sys.exit(1)
+          print("All catalog and submission JSON checks passed.")
+          PY
