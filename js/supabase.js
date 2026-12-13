@@ -1,5 +1,5 @@
 (function(){
- const cfg=window.RBXSourceConfig,base=cfg.supabaseUrl.replace(/\\/$/,"");
+ const cfg=window.RBXSourceConfig,base=cfg.supabaseUrl.replace(/\/$/, "");
  const endpoint=base+"/rest/v1/scripts",authEndpoint=base+"/auth/v1";
  const SESSION_KEY="rbxsource-auth-session";
  let session=JSON.parse(localStorage.getItem(SESSION_KEY)||"null");
