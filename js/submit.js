@@ -1,16 +1,7 @@
-document.getElementById("submit-form").addEventListener("submit",async e=>{
- e.preventDefault();const v=id=>document.getElementById(id).value.trim();const error=document.getElementById("form-error"),button=e.currentTarget.querySelector('[type="submit"]');
- const title=v("title"),creator=v("creator");
- if(!title||!creator||!v("code")){error.textContent="Please complete the required fields.";return}
- error.textContent="Submitting to RBXSource…";button.disabled=true;
- try{
-  await window.RBXSourceDB.submit({title,author:creator,description:v("description"),full_description:v("full-description"),category:v("category"),tags:v("tags").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean),version:v("version")||"1.0.0",code:v("code"),game:"Universal"});
-  error.textContent="";
-  document.getElementById("submission-result").classList.remove("hidden");
-  document.getElementById("submission-result").scrollIntoView({behavior:"smooth",block:"nearest"});
-  document.getElementById("submit-form").reset();
-  document.getElementById("version").value="1.0.0";
-  window.RBXSource.toast("Submitted! Your script is pending review.");
- }catch(err){console.error(err);error.textContent="Submission failed: "+(err.message||"Please try again.");}
- finally{button.disabled=false}
-});
+const db=window.RBXSourceDB,$=id=>document.getElementById(id);let signupMode=false;
+function renderAuth(){const user=db.user,form=$("auth-form"),scriptForm=$("submit-form");$("auth-status").textContent=user?"Logged in as "+(user.email||"your account")+". You can publish scripts now.":"Log in or create an account to publish a script.";form.classList.toggle("hidden",!!user);scriptForm.classList.toggle("hidden",!user);$("auth-logout").classList.toggle("hidden",!user);$("auth-error").textContent="";}
+$("auth-form").addEventListener("submit",async e=>{e.preventDefault();const error=$("auth-error"),button=$("auth-submit");button.disabled=true;error.textContent=signupMode?"Creating account…":"Logging in…";try{const email=$("auth-email").value.trim(),password=$("auth-password").value;if(signupMode){const result=await db.signUp(email,password);if(!result.access_token){error.textContent="Account created. Check your email to confirm it, then log in.";return;}}else await db.signIn(email,password);renderAuth();$("submit-form").scrollIntoView({behavior:"smooth",block:"start"});}catch(err){error.textContent=err.message||"Authentication failed.";}finally{button.disabled=false;}});
+$("auth-switch").addEventListener("click",()=>{signupMode=!signupMode;$("auth-submit").textContent=signupMode?"Create account":"Log in";$("auth-switch").textContent=signupMode?"I already have an account":"Create account";$("auth-password").autocomplete=signupMode?"new-password":"current-password";$("auth-error").textContent="";});
+$("auth-logout").addEventListener("click",()=>{db.signOut();renderAuth();});
+$("submit-form").addEventListener("submit",async e=>{e.preventDefault();const v=id=>$(id).value.trim(),error=$("form-error"),button=e.currentTarget.querySelector('[type="submit"]'),title=v("title");if(!title||!v("code")){error.textContent="Please complete the required fields.";return}error.textContent="Submitting to RBXSource…";button.disabled=true;try{await db.submit({title,author:db.user.email||"Member",description:v("description"),full_description:v("full-description"),category:v("category"),tags:v("tags").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean),version:v("version")||"1.0.0",code:v("code"),game:"Universal"});error.textContent="";$("submission-result").classList.remove("hidden");$("submission-result").scrollIntoView({behavior:"smooth",block:"nearest"});$("submit-form").reset();$("version").value="1.0.0";window.RBXSource.toast("Submitted! Your script is pending review.");}catch(err){console.error(err);error.textContent="Submission failed: "+(err.message||"Please try again.");}finally{button.disabled=false;}});
+renderAuth();
