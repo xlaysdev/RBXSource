@@ -1,0 +1,215 @@
+{
+  "scripts": [
+    {
+      "id": "studio-ui-kit",
+      "title": "Studio UI Starter Kit",
+      "creator": "xlaysdev",
+      "description": "A reusable UI foundation for Roblox Studio projects with clean layout and consistent styling.",
+      "full_description": "An educational starting point for reusable interface patterns in Studio. Build on this with your own screens, interactions, and project-specific UI logic.",
+      "category": "UI",
+      "tags": [
+        "ui",
+        "studio",
+        "starter"
+      ],
+      "version": "1.2.0",
+      "date": "2026-12-12",
+      "views": 1840,
+      "trending_score": 95,
+      "code": "-- Studio UI Starter Kit (educational example)\\nlocal function createScreen(name)\\n    local screen = Instance.new(\\\"ScreenGui\\\")\\n    screen.Name = name\\n    screen.ResetOnSpawn = false\\n    return screen\\nend\\n\\nreturn { createScreen = createScreen }",
+      "requirements": [
+        "Roblox Studio",
+        "Basic Luau knowledge"
+      ],
+      "usage": "Require this ModuleScript from your own client-side UI controller. Parent the returned ScreenGui to PlayerGui and build your interface.",
+      "changelog": [
+        "1.2.0 — Added reusable ScreenGui helper",
+        "1.0.0 — Initial educational release"
+      ]
+    },
+    {
+      "id": "player-data-pattern",
+      "title": "Player Data Module Pattern",
+      "creator": "DevHarbor",
+      "description": "A learning-oriented server-side module structure for player data with validation and clear extension points.",
+      "full_description": "A starter pattern for organizing player data code. This is not a production persistence system; add DataStore handling, retry logic, schema validation, and shutdown handling before live use.",
+      "category": "Educational",
+      "tags": [
+        "module",
+        "data",
+        "server",
+        "learning"
+      ],
+      "version": "1.0.0",
+      "date": "2026-12-11",
+      "views": 1325,
+      "trending_score": 82,
+      "code": "-- Educational server-side data module pattern\\nlocal PlayerData = {}\\n\\nfunction PlayerData.CreateDefault()\\n    return { Coins = 0, Level = 1 }\\nend\\n\\nfunction PlayerData.Validate(data)\\n    return type(data) == \\\"table\\\"\\n        and type(data.Coins) == \\\"number\\\"\\n        and type(data.Level) == \\\"number\\\"\\nend\\n\\nreturn PlayerData",
+      "requirements": [
+        "Roblox Studio",
+        "Server-side ModuleScript"
+      ],
+      "usage": "Use this to organize defaults and validation. It does not save or load player data by itself.",
+      "changelog": [
+        "1.0.0 — Initial pattern and validation example"
+      ]
+    },
+    {
+      "id": "studio-build-helper",
+      "title": "Studio Build Helper",
+      "creator": "PixelForge",
+      "description": "Editor-side helper functions for naming, grouping, and organizing project instances.",
+      "full_description": "A starting point for Studio tooling. Extend with selection handling and plugin UI as you become familiar with the Studio plugin API.",
+      "category": "Studio Tools",
+      "tags": [
+        "plugin",
+        "workflow",
+        "organize"
+      ],
+      "version": "0.9.2",
+      "date": "2026-12-10",
+      "views": 980,
+      "trending_score": 70,
+      "code": "-- Studio Build Helper\\nlocal BuildHelper = {}\\n\\nfunction BuildHelper.NameInstance(instance, newName)\\n    assert(instance and instance:IsA(\\\"Instance\\\"), \\\"Expected Instance\\\")\\n    assert(type(newName) == \\\"string\\\" and #newName > 0, \\\"Name required\\\")\\n    instance.Name = newName\\n    return instance\\nend\\n\\nfunction BuildHelper.GroupUnder(instance, parent)\\n    assert(instance and parent, \\\"Instance and parent required\\\")\\n    instance.Parent = parent\\n    return instance\\nend\\n\\nreturn BuildHelper",
+      "requirements": [
+        "Roblox Studio",
+        "Plugin or editor workflow"
+      ],
+      "usage": "Adapt these utilities for a Studio plugin or development script. Test on a sample place first.",
+      "changelog": [
+        "0.9.2 — Improved validation",
+        "0.9.0 — First public preview"
+      ]
+    },
+    {
+      "id": "character-state-utility",
+      "title": "Character State Utility",
+      "creator": "LuauLab",
+      "description": "A compact example for safely checking a character's Humanoid and root part.",
+      "full_description": "Learn defensive character scripting with a helper that waits for a character and checks required instances. Intended for your own Roblox experiences.",
+      "category": "Utilities",
+      "tags": [
+        "character",
+        "humanoid",
+        "safety"
+      ],
+      "version": "1.1.0",
+      "date": "2026-12-09",
+      "views": 860,
+      "trending_score": 65,
+      "code": "-- Character State Utility (client-side example)\\nlocal Players = game:GetService(\\\"Players\\\")\\nlocal player = Players.LocalPlayer\\n\\nlocal function getCharacterParts()\\n    local character = player.Character or player.CharacterAdded:Wait()\\n    local humanoid = character:FindFirstChildOfClass(\\\"Humanoid\\\")\\n    local root = character:FindFirstChild(\\\"HumanoidRootPart\\\")\\n    if not humanoid or not root then\\n        return nil, nil, character\\n    end\\n    return humanoid, root, character\\nend\\n\\nreturn getCharacterParts",
+      "requirements": [
+        "LocalScript",
+        "Roblox Studio"
+      ],
+      "usage": "Use in a LocalScript or client-side ModuleScript in your own experience. Check returned values before use.",
+      "changelog": [
+        "1.1.0 — Added missing-part handling"
+      ]
+    },
+    {
+      "id": "camera-effects-playground",
+      "title": "Camera Effects Playground",
+      "creator": "NeonOak",
+      "description": "An educational starter for smooth camera FOV transitions and visual effects in your own game.",
+      "full_description": "An original gameplay development sample for exploring camera behavior in Roblox. Use in your own place and adapt the effect to your project.",
+      "category": "Visuals",
+      "tags": [
+        "camera",
+        "effects",
+        "learning"
+      ],
+      "version": "1.0.0",
+      "date": "2026-12-08",
+      "views": 740,
+      "trending_score": 60,
+      "code": "-- Camera Effects Playground\\nlocal TweenService = game:GetService(\\\"TweenService\\\")\\nlocal camera = workspace.CurrentCamera\\n\\nlocal function tweenFieldOfView(target, duration)\\n    local tween = TweenService:Create(camera, TweenInfo.new(duration, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { FieldOfView = target })\\n    tween:Play()\\n    return tween\\nend\\n\\nreturn tweenFieldOfView",
+      "requirements": [
+        "LocalScript",
+        "Roblox Studio"
+      ],
+      "usage": "Call with a target FieldOfView and duration in your own game. Restore the default when the effect ends.",
+      "changelog": [
+        "1.0.0 — First educational release"
+      ]
+    },
+    {
+      "id": "admin-command-foundation",
+      "title": "Custom Admin Command Foundation",
+      "creator": "ByteBlox",
+      "description": "A server-side command registry foundation for admin commands in your own Roblox experience.",
+      "full_description": "An educational command registry for experiences you own. Always validate permissions and arguments on the server; never trust client-provided admin status.",
+      "category": "Admin",
+      "tags": [
+        "commands",
+        "server",
+        "permissions"
+      ],
+      "version": "1.0.0",
+      "date": "2026-12-07",
+      "views": 690,
+      "trending_score": 56,
+      "code": "-- Command registry for your own experience\\nlocal Commands = {}\\n\\nfunction Commands.Register(name, callback)\\n    assert(type(name) == \\\"string\\\")\\n    assert(type(callback) == \\\"function\\\")\\n    Commands[name:lower()] = callback\\nend\\n\\nfunction Commands.Run(name, context, args)\\n    local command = Commands[name:lower()]\\n    if not command then return false, \\\"Unknown command\\\" end\\n    return command(context, args)\\nend\\n\\nreturn Commands",
+      "requirements": [
+        "Server-side ModuleScript",
+        "Roblox Studio"
+      ],
+      "usage": "Register server-side callbacks and run them only after your own server-side permission checks.",
+      "changelog": [
+        "1.0.0 — Initial command registry"
+      ]
+    },
+    {
+      "id": "movement-settings",
+      "title": "Movement Controller Settings",
+      "creator": "StudioSprout",
+      "description": "A starter module for organizing movement settings in your own Roblox game.",
+      "full_description": "A simple development example that separates movement configuration from controller logic, keeping gameplay systems maintainable.",
+      "category": "Movement",
+      "tags": [
+        "controller",
+        "gameplay",
+        "settings"
+      ],
+      "version": "1.0.0",
+      "date": "2026-12-06",
+      "views": 510,
+      "trending_score": 44,
+      "code": "-- Movement settings for your own Roblox game\\nlocal Settings = { WalkSpeed = 16, JumpPower = 50, UseJumpPower = true }\\n\\nlocal function applyToHumanoid(humanoid)\\n    assert(humanoid and humanoid:IsA(\\\"Humanoid\\\"))\\n    humanoid.WalkSpeed = Settings.WalkSpeed\\n    humanoid.UseJumpPower = Settings.UseJumpPower\\n    humanoid.JumpPower = Settings.JumpPower\\nend\\n\\nreturn { Settings = Settings, Apply = applyToHumanoid }",
+      "requirements": [
+        "Roblox Studio",
+        "Your own game character controller"
+      ],
+      "usage": "Adapt settings to your game's design and apply from trusted game code. This is not intended to manipulate other experiences.",
+      "changelog": [
+        "1.0.0 — Initial settings example"
+      ]
+    },
+    {
+      "id": "building-grid-snap",
+      "title": "Building Grid Snap Helper",
+      "creator": "PartPilot",
+      "description": "A basic grid-snapping helper for placement workflows and building systems.",
+      "full_description": "Rounds a Vector3 position to a configurable grid. Useful for construction systems, placement previews, and Studio prototyping.",
+      "category": "Building",
+      "tags": [
+        "grid",
+        "placement",
+        "vector3"
+      ],
+      "version": "1.0.0",
+      "date": "2026-12-05",
+      "views": 460,
+      "trending_score": 39,
+      "code": "-- Grid snap helper for your own building system\\nlocal function snapAxis(value, gridSize)\\n    assert(gridSize > 0, \\\"Grid size must be positive\\\")\\n    return math.floor(value / gridSize + 0.5) * gridSize\\nend\\n\\nlocal function snapPosition(position, gridSize)\\n    return Vector3.new(snapAxis(position.X, gridSize), snapAxis(position.Y, gridSize), snapAxis(position.Z, gridSize))\\nend\\n\\nreturn snapPosition",
+      "requirements": [
+        "Roblox Studio",
+        "Placement or building system"
+      ],
+      "usage": "Pass a Vector3 and positive grid size. Add collision and server validation to live placement systems.",
+      "changelog": [
+        "1.0.0 — Initial grid helper"
+      ]
+    }
+  ]
+}
