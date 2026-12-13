@@ -12,7 +12,7 @@
   const t=await r.text();if(!r.ok)throw new Error("Supabase "+r.status+": "+t);return t?JSON.parse(t):null;
  }
  function saveSession(s){if(s?.expires_in&&!s.expires_at)s.expires_at=Math.floor(Date.now()/1000)+Number(s.expires_in);session=s;localStorage.setItem(SESSION_KEY,JSON.stringify(s));}async function ensureSession(){if(session?.refresh_token&&session.expires_at&&session.expires_at*1000<Date.now()+60000){saveSession(await authRequest("/token?grant_type=refresh_token",{refresh_token:session.refresh_token}));}return session;}
- function mapScript(row){return {id:row.id,title:row.title,creator:row.author||"Anonymous",description:row.description||"",full_description:row.full_description||row.description||"",category:row.category||"Other",tags:row.tags||[],version:row.version||"1.0.0",date:(row.created_at||"").slice(0,10),views:Number(row.views||0),trending_score:Number(row.views||0),code:row.code||"",requirements:[],usage:"Review the code and adapt it for your own Roblox Studio project.",changelog:[]};}
+ function mapScript(row){return {id:row.id,title:row.title,creator:row.author||"Anonymous",description:row.description||"",full_description:row.full_description||row.description||"",category:"Scripts",tags:row.tags||[],version:row.version||"1.0.0",date:(row.created_at||"").slice(0,10),views:Number(row.views||0),trending_score:Number(row.views||0),code:row.code||"",requirements:[],usage:"Review the code and adapt it for your own Roblox Studio project.",changelog:[]};}
  window.RBXSourceDB={
   get user(){return session?.user||null;},
   async signUp(email,password,username){const s=await authRequest("/signup",{email,password,data:{username}});if(s.access_token)saveSession(s);return s;},
