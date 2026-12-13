@@ -15,7 +15,7 @@
  function mapScript(row){return {id:row.id,title:row.title,creator:row.author||"Anonymous",description:row.description||"",full_description:row.full_description||row.description||"",category:row.category||"Other",tags:row.tags||[],version:row.version||"1.0.0",date:(row.created_at||"").slice(0,10),views:Number(row.views||0),trending_score:Number(row.views||0),code:row.code||"",requirements:[],usage:"Review the code and adapt it for your own Roblox Studio project.",changelog:[]};}
  window.RBXSourceDB={
   get user(){return session?.user||null;},
-  async signUp(email,password){const s=await authRequest("/signup",{email,password});if(s.access_token)saveSession(s);return s;},
+  async signUp(email,password,username){const s=await authRequest("/signup",{email,password,data:{username}});if(s.access_token)saveSession(s);return s;},
   async signIn(email,password){saveSession(await authRequest("/token?grant_type=password",{email,password}));return session;},
   signOut(){session=null;localStorage.removeItem(SESSION_KEY);},
   async listApproved(){return (await request("?select=*&status=eq.approved&order=created_at.desc")||[]).map(mapScript);},
