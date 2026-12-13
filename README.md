@@ -1,54 +1,53 @@
 # RBXSource
 
-A responsive Roblox Luau script discovery and sharing library built with HTML, CSS, vanilla JavaScript, and JSON. No framework or backend required; deploy directly with GitHub Pages.
+A responsive Roblox Luau script discovery and sharing library built with HTML, CSS, vanilla JavaScript, and JSON. Hosted on GitHub Pages; no runtime backend.
 
 ## Features
 - Responsive dark UI with lime accents and light/dark toggle
-- Search by title, description, creator, and tags
-- Category filtering and trending/newest/most-viewed sorting
-- Script cards and individual detail pages with code copy, requirements, usage, changelog, related scripts, and report link
+- Search, category filters, trending/newest/views/A–Z sorting
+- Script detail pages with code copy, requirements, usage, changelog, related scripts, and report link
 - Browser-local favorites
-- Submission form exports a JSON entry for repository contribution
-- Toast notifications, empty/loading/error states, keyboard shortcut Ctrl/⌘+K, mobile nav
-- Custom 404 page
-- GitHub Pages relative paths; no build step
+- Submission form generates a structured JSON file for GitHub pull requests
+- GitHub Actions validates catalog and contribution JSON on PRs
+- Toasts, empty/loading/error states, keyboard shortcut Ctrl/⌘+K, mobile navigation
+- Custom 404 page; no framework or build step
 
 ## Project structure
 ```
 index.html
 script.html
 submit.html
-404.html
+CONTRIBUTING.md
+data/scripts.json
+data/submissions/
+.github/PULL_REQUEST_TEMPLATE.md
+.github/workflows/validate-scripts.yml
 css/styles.css
 js/app.js
 js/detail.js
 js/submit.js
-data/scripts.json
 assets/favicon.svg
 ```
 
 ## Run locally
-JSON is loaded with fetch, so use a local HTTP server (not file://):
+Use an HTTP server because the site loads JSON with fetch:
 ```bash
 python -m http.server 8000
 ```
 Open http://localhost:8000.
 
-## GitHub Pages deployment
-1. Push to the repository's `main` branch.
-2. GitHub → Settings → Pages.
-3. Choose **Deploy from a branch**, branch **main**, folder **/(root)**.
-4. Save and wait for the Pages deployment.
-5. Site URL: https://xlaysdev.github.io/RBXSource/
+## GitHub Pages
+1. Push to `main`.
+2. GitHub → Settings → Pages → **Deploy from a branch**.
+3. Select `main` and `/(root)`, then Save.
+4. Site: https://xlaysdev.github.io/RBXSource/
 
-## Database schema
-Add objects to the `scripts` array in `data/scripts.json`. Each entry uses:
-`id`, `title`, `creator`, `description`, `full_description`, `category`, `tags`, `version`, `date`, `views`, `code`, `requirements`, `usage`, `changelog`. `trending_score` is optional and used to rank featured scripts. Keep IDs unique.
+## Script data format
+The catalog is `data/scripts.json` with a top-level `scripts` array. Each entry requires `id`, `title`, `creator`, `description`, `full_description`, `category`, `tags`, `version`, `date`, `views`, `trending_score`, `code`, `requirements`, `usage`, and `changelog`. IDs must be unique. Maintainers add accepted submissions to the public catalog.
 
-## Submit contributions
-The submit form downloads a JSON entry locally. Review it, add it to the database, test the site, then submit a pull request. Static GitHub Pages cannot safely commit submissions automatically; never place GitHub tokens in client-side JavaScript.
+## Contributing
+Read [CONTRIBUTING.md](CONTRIBUTING.md). The form creates a JSON file but does not push to GitHub. Contributors fork the repository, commit the file under `data/submissions/`, and open a PR. GitHub Actions validates the data shape; maintainers review the code before publishing.
 
-Only share original code or code you have permission to redistribute. Use scripts in your own Studio projects and experiences or other authorized environments. RBXSource is independent and not affiliated with Roblox.
+Never put GitHub tokens, passwords, or private credentials in website JavaScript. Only submit original code or code you have permission to share. Submissions must be for your own Roblox experiences, Studio tools, education, or authorized development—not exploits targeting other experiences, disruption, credential theft, or protection bypasses.
 
-## License
-No license is currently specified. Add a license before accepting external code contributions.
+RBXSource is independent and not affiliated with Roblox. No license is currently specified; maintainers should add one before accepting external code for broad reuse.
